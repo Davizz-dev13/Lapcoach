@@ -600,10 +600,37 @@ def test_segment_shortcut_filter():
         assert all(Path(l).read_bytes()==files[l] for l in keys)
 
 
+def test_consistency_map():
+    from dataclasses import replace
+    from lapcoach import consistency
+    assert consistency.summarize([4000, 4005])== {'n': 2}
+    assert consistency.summarize([4000, 4008, 4290])['hits'] == 2
+    assert consistency.summarize([4000, 4200, 4300])['hits'] == 1
+    assert consistency.summarize([4000, 4005, 4200, 4250])['hits'] == 2
+    normal, normal2, minor, shortcut = shortcut_fixture()
+    old = replace(shortcut, samples=[r[:7] for r in shortcut.samples])
+    other = replace(normal2, meta={'layout':'otro'})
+    invalid = replace(normal2, valid=False)
+    with tempfile.TemporaryDirectory() as d:
+        files = [core.save_lap(d,l,when=100+i) for i,l in enumerate(
+            [normal, normal2, minor, shortcut, old, other, invalid, minor])]
+        load = lambda i,mode: dashboard.lap_payload(d, os.path.relpath(files[i],d), mode)
+        a, b, c = [load(0,mode) for mode in ('ideal','best','imported')]
+        assert not c['consistency']['zones']
+        for payload in (a,b):
+            assert [z['corner'] for z in payload['consistency']['zones']] == [z['corner'] for z in payload['zones']]
+        z = a['consistency']['zones'][2]
+        assert z['n'] == 3 and z['gap'] > 100 and z['gap'] < 1000 and z['hits']==1, z
+        assert any(z['n']==4 for z in a['consistency']['zones'])
+        assert load(4,'ideal')['map'] is None and load(4,'ideal')['consistency']['n']==a['consistency']['n']
+        assert not load(5,'ideal')['consistency']['zones']
+        assert load(3,'ideal')['suspect']
+
+
 if __name__ == "__main__":
     for f in (test_struct_sizes, test_sim_is_realistic, test_detects_known_errors, test_ideal_not_slower_than_best,
               test_ac_parser_and_recorder, test_ac_layouts_and_steer, test_export_html, test_f1_udp_end_to_end, test_dashboard_api,
               test_no_false_alarms_on_normal_variation, test_real_habit_is_flagged_with_reasons,
               test_brake_alerts_need_entry_loss, test_lap_menu_persists_across_sessions, test_context_and_invalid_laps_excluded, test_meta_roundtrip_and_f1_validity, test_causal_rules_and_unknowns,
-              test_live_notes, test_gear_alert, test_ac_stale_clock_and_existing_csv, test_recorded_map_and_layouts, test_ac_readonly_mapping_and_retry, test_f125_native_offsets_and_session, test_f125_udp_saves_separately, test_segment_shortcut_filter):
+              test_live_notes, test_gear_alert, test_ac_stale_clock_and_existing_csv, test_recorded_map_and_layouts, test_ac_readonly_mapping_and_retry, test_f125_native_offsets_and_session, test_f125_udp_saves_separately, test_segment_shortcut_filter, test_consistency_map):
         f(); print(f.__name__, "ok")

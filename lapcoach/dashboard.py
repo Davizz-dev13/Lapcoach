@@ -2,7 +2,7 @@
 import json, os, threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
-from . import core, confidence, routes
+from . import core, confidence, routes, consistency
 
 PAGE = open(os.path.join(os.path.dirname(__file__), "page.html"), encoding="utf-8").read()
 
@@ -122,11 +122,12 @@ def lap_payload(data_dir, rel, mode):
     clean = confidence.clean_laps(same, lap)
     csum = {"n_clean": sum(l is not lap for l in clean), "level": None}
     zones = []
+    corners = comparison.corners(ref) if ref else []
     if ref:
         hist = sorted([(r, l) for r, l in laps if core.lap_key(l) == core.lap_key(lap)], key=lambda p: p[0])
         conf, csum = confidence.assess(lap, ref, [l for _, l in hist], L, ref_external=external, comparison=comparison)
         cmap = {c["corner"]: c for c in conf}
-        zones = core.corner_zones(lap, ref, L, comparison.corners(ref))
+        zones = core.corner_zones(lap, ref, L, corners)
         for z in zones:
             c = cmap.get(z["corner"], {})
             z["lost_ms"] = c.get("lost_ms", 0); z["noise_ms"] = c.get("noise_ms", 0)
@@ -158,7 +159,7 @@ def lap_payload(data_dir, rel, mode):
             "map": trace,
             "map_note": ("Coordenadas antiguas: variante sin verificar" if lap.game == "AssettoCorsa" and lap.meta.get("coord_source") != "ac_xz"
                          else "Sin variante registrada" if lap.game == "AssettoCorsa" and not lap.meta.get("layout") else ""),
-            "zones": zones, "conf": csum, "suspect": suspect, "geo_note": ". ".join(geo_note)}
+            "zones": zones, "consistency": consistency.build(lap, eligible, comparison, corners), "conf": csum, "suspect": suspect, "geo_note": ". ".join(geo_note)}
 
 
 def serve(data_dir, port=8765, extra_state=None):

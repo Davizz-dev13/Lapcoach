@@ -23,6 +23,7 @@ main{display:grid;grid-template-columns:minmax(330px,420px) 1fr;gap:12px;padding
 .chip{padding:4px 7px;border-radius:6px;border:1px solid var(--bd);background:var(--pan2);cursor:pointer;font-size:12px}
 .chip.sel{outline:2px solid var(--you)}.chip b{margin-right:5px}.chip.l{border-color:#6b2a33}.chip.g{border-color:#235f3d}
 #det{padding:4px 12px 12px}
+.pace{display:flex;flex-wrap:wrap;gap:4px 12px;padding:8px;margin:0 0 9px;background:var(--pan2);border:1px solid var(--bd);border-radius:6px;color:#aebbd0;font-size:12px}.pace b{color:var(--tx)}.pace span{white-space:nowrap}
 .row{display:grid;grid-template-columns:78px 1fr 84px;gap:8px;align-items:center;margin:7px 0}
 .row .nm{color:var(--mu)}.bar{position:relative;height:10px;background:var(--pan2);border-radius:5px}
 .bar:before{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:#3a4559}
@@ -60,9 +61,9 @@ main{display:grid;grid-template-columns:minmax(330px,420px) 1fr;gap:12px;padding
   <div class="card"><h3><span>Trazada registrada</span><span id="mapdesc">vista superior</span></h3>
    <canvas id="map"></canvas><div class="help"><button id="maprotate" type="button" aria-pressed="false">Girar mapa 180°</button></div><div class="help" id="mapnote"></div>
    <div class="gl" id="maplabels"><span>pierdes tiempo</span><span>igual</span><span>ganas tiempo</span></div><div class="grad" id="mapgradient"></div></div>
-  <div class="card" style="margin-top:12px"><h3><span>Donde esta el tiempo</span><span id="potl"></span></h3><div id="pot" style="padding:8px 12px 10px"></div></div>
   <div class="card" style="margin-top:12px"><h3><span>Zonas detectadas</span><span id="cl"></span></h3>
    <div id="chips"></div><div id="det"><div class="hint">Pulsa una curva (aqui, en el mapa o en las graficas) para ver tus distancias a las zonas optimas.</div></div></div>
+  <div class="card" style="margin-top:12px"><h3><span>Donde esta el tiempo</span><span id="potl"></span></h3><div id="pot" style="padding:8px 12px 10px"></div></div>
  </section>
  <section class="card">
   <h3><span>Telemetria por distancia</span><span>rueda: zoom &middot; arrastrar: mover &middot; doble clic: todo</span></h3>
@@ -251,15 +252,21 @@ function pot(){if(!P.delta_ms){$('potl').textContent='';$('pot').innerHTML='<div
  h+='<div class="fa">Rojo: causa con confianza. Ambar: causa no clara o posible falsa alarma. Gris: dentro del ruido de la curva. El tiempo esta repartido: las curvas suman, mas el resto, el total de la diferencia. Este panel no depende de "Solo avisos fiables".</div>';
  $('pot').innerHTML=zs.length||skipped.length||(P.suspect||[]).length?h:'<div class="hint" style="padding:4px 0">No pierdes tiempo apreciable frente a la referencia.</div>';
  document.querySelectorAll('.pb[data-c]').forEach(e=>e.onclick=()=>select(+e.dataset.c,true))}
+function historicalPace(z){
+ const st=P.consistency?.zones.find(c=>c.corner===z.corner),min=P.consistency?.minimum||3;
+ const fmtS=x=>(x/1000).toFixed(3).replace('.',',')+' s';
+ if(!st||st.n<min)return '<div class="pace">Ritmo habitual: datos insuficientes ('+(st?.n||0)+' de '+min+' vueltas comparables necesarias).</div>';
+ return '<div class="pace"><span>Habitual: <b>'+fmtS(st.typical)+'</b></span><span>Mejor: <b>'+fmtS(st.best)+'</b></span><span title="A '+fmtS(st.tolerance)+' o menos del mejor tiempo">Cerca del mejor: <b>'+st.hits+' de '+st.n+' vueltas</b></span></div>';
+}
 function panel(){pot();
  $('cl').textContent=P.delta_ms?P.zones.length+' · numeración propia':'sin comparación';
  $('chips').innerHTML=P.zones.map(z=>{if(unpaired(z))return '<span class="chip '+(z.corner===sel?'sel':'')+'" data-c="'+z.corner+'"><b>T'+z.corner+'</b><span style="color:var(--warn)">No comparable</span></span>';const s=z.lost_ms/1000,c=noisy(z)?'':s>0.03?'l':s<-0.03?'g':'';return '<span class="chip '+c+(z.corner===sel?' sel':'')+'" data-c="'+z.corner+'"><b>T'+z.corner+'</b><span class="'+(s>0.03?'bad':s<-0.03?'ok':'')+'">'+(s>0?'+':'')+s.toFixed(3)+'</span></span>'}).join('');
  document.querySelectorAll('.chip').forEach(e=>e.onclick=()=>select(+e.dataset.c,true));
  const z=P.zones.find(z=>z.corner===sel);
  if(!z){if(!P.delta_ms){$('det').textContent='';return}$('det').innerHTML='<div class="hint">Pulsa una curva (aqui, en el mapa o en las graficas) para ver tus distancias a las zonas optimas.</div>';return}
- if(unpaired(z)){$('det').innerHTML='<div class="tip"><b>Curva '+z.corner+' · Trazada no comparable</b><br>La trazada de una de las vueltas acorta el recorrido en esta zona respecto a otras vueltas. Se conserva el tiempo bruto, pero no se usa para valorar la técnica de conducción.</div>';return}
+ if(unpaired(z)){$('det').innerHTML='<div class="tip"><b>Curva '+z.corner+' · Trazada no comparable</b><br>La trazada de una de las vueltas acorta el recorrido en esta zona respecto a otras vueltas. Se conserva el tiempo bruto, pero no se usa para valorar la técnica de conducción.</div>'+historicalPace(z);return}
  const R=[['brake' ,'Frenada'],['turn','Giro'],['apex','Vertice'],['throttle','Gas a fondo']];
- $('det').innerHTML='<div style="margin:6px 0 8px;font-weight:600">Curva '+z.corner+' <span style="color:var(--mu);font-weight:400">· vertice a '+Math.round(z.ideal.apex)+' m</span> · <span class="'+(z.lost_ms>0?'bad':'ok')+'">'+(z.lost_ms>0?'pierdes ':'ganas ')+Math.abs(z.lost_ms/1000).toFixed(3)+' s</span></div>'+
+ $('det').innerHTML='<div style="margin:6px 0 8px;font-weight:600">Curva '+z.corner+' <span style="color:var(--mu);font-weight:400">· vertice a '+Math.round(z.ideal.apex)+' m</span> · <span class="'+(z.lost_ms>0?'bad':'ok')+'">'+(z.lost_ms>0?'pierdes ':'ganas ')+Math.abs(z.lost_ms/1000).toFixed(3)+' s</span></div>'+historicalPace(z)+
  R.map(([k,nm])=>{const m=z.delta_m[k],w=Math.min(50,Math.abs(m))/50*50,cl=dm(m);
   return '<div class="row"><span class="nm">'+nm+'</span><div class="bar"><i style="'+(m<0?'right:50%':'left:50%')+';width:'+w+'%;background:var(--'+(cl==='ok'?'ok':cl==='mid'?'warn':'bad')+')"></i></div><span class="v '+cl+'">'+(m>0?'+':'')+m.toFixed(0)+' m</span><span class="sub">'+say(k,m)+' que la referencia</span></div>'}).join('')+
  '<div class="row"><span class="nm">Vel. minima</span><span></span><span class="v">'+z.min_speed[0]+' / '+z.min_speed[1]+'</span><span class="sub">tu vuelta / referencia (km/h)</span></div>'+
@@ -325,9 +332,9 @@ $('map').addEventListener('mousemove',e=>{if(!P||!P.map||_mh)return;const cx=e.c
  const nc=best<26?bi/(N-1)*L:null;if(nc!==cur){cur=nc;redraw()}$('map').style.cursor=nc===null?'default':'crosshair'})});
 $('map').addEventListener('mouseleave',()=>{if(cur!==null){cur=null;redraw()}});
 $('map').addEventListener('click',e=>{if(!P||!P.map)return;const r=$('map').getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
- const z=P.zones.find(z=>z._p&&Math.hypot(z._p[0]-px,z._p[1]-py)<12);if(z){select(z.corner,true);return}
+ const z=P.zones.find(z=>z._p&&Math.hypot(z._p[0]-px,z._p[1]-py)<12);if(z){select(z.corner,true);if(window.innerWidth<=900)$('det').scrollIntoView({block:'nearest'});return}
  const h=$('map')._h;if(!h)return;let best=1e9,bi=0;for(let i=0;i<N;i+=2){const d=Math.hypot(h.PX(i)-px,h.PY(i)-py);if(d<best){best=d;bi=i}}
- if(best<18){cur=bi/(N-1)*L;redraw()}});
+ if(best<18){cur=bi/(N-1)*L;const z=P.zones.find(z=>cur>=z.start_m&&cur<=z.end_m);if(z){select(z.corner,true);if(window.innerWidth<=900)$('det').scrollIntoView({block:'nearest'})}else redraw()}});
 laps(false).then(async()=>{if(q.get('circ')){$('circ').selectedIndex=+q.get('circ');fillSes();if(q.get('ses'))$('ses').selectedIndex=+q.get('ses');fillLap();await load()}if(q.get('ref'))$('ref').value=q.get('ref');if(q.get('rel')==='0')$('rel').checked=false;if(q.get('lapn')){$('lap').selectedIndex=+q.get('lapn')}if(q.get('ref')||q.get('lapn')||q.get('rel'))await load();if(q.get('sel')){view=q.get('zoom')?q.get('zoom').split(',').map(Number):view;select(+q.get('sel'),!q.get('zoom'))}
  if(q.get('hover')&&$('map')._h){const h=$('map')._h,r=$('map').getBoundingClientRect(),i=+q.get('hover');$('map').dispatchEvent(new MouseEvent('mousemove',{clientX:r.left+h.PX(i),clientY:r.top+h.PY(i),bubbles:true}))}
  if(q.get('cur')){cur=+q.get('cur');redraw()}});

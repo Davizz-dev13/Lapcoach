@@ -105,3 +105,9 @@ Cada curva se parte en entrada (inicio de frenada hasta vertice) y salida (verti
 - Curvas encadenadas (hasta 350 m): si la salida de la primera es mas lenta y la siguiente pierde, se atribuye parte de la perdida a la primera (con los ms que explica esa velocidad). Si una pierde y la otra gana, se calcula el neto del par frente al ruido de las dos.
 
 La confianza maxima con una referencia interna (tus propias vueltas) es "media"; "alta" solo con una vuelta de referencia importada. "Frenada estricta" sigue controlando los avisos de frenada.
+
+## Ritmo habitual por curva (v18)
+
+Pulsa una curva en el mapa de Delta. En la ficha aparecen el tiempo habitual (mediana), el mejor tiempo real y cuántas vueltas se acercaron a ese mejor tiempo. No hay un selector extra ni cambian los colores de Delta.
+
+Se usan tus vueltas guardadas del mismo juego, coche, circuito y variante, con el mismo clima y neumático cuando ambos están registrados. Se excluyen posibles recortes solo del tramo afectado. «Cerca del mejor» significa a no más de 30 ms o el 1 % del mejor tiempo, el mayor de los dos márgenes. Se necesitan al menos tres vueltas comparables por curva; algunos CSV antiguos pueden no tener geometría suficiente. La ficha no cambia tus grabaciones.
