@@ -1,0 +1,335 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lapcoach</title>
+<style>
+:root{--bg:#0a0d13;--pan:#10141c;--pan2:#141a24;--bd:#1e2633;--tx:#e7ebf3;--mu:#8793a8;--you:#5aa9ff;--ref:#46e08a;--bad:#ff5d6c;--warn:#f5b84a;--ok:#46e08a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:13px/1.35 system-ui,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+header{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--bd);background:var(--pan);flex-wrap:wrap}
+.logo{font-weight:700;letter-spacing:.08em;font-size:15px}.logo b{color:var(--you)}
+select,button,label.chk{background:var(--pan2);color:var(--tx);border:1px solid var(--bd);border-radius:6px;padding:6px 9px;font:inherit}
+select{max-width:330px}button{cursor:pointer}button:hover,select:hover{border-color:#34425a}
+.sp{flex:1}.lg{display:flex;gap:14px;color:var(--mu)}.lg i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+#sum{display:flex;gap:26px;padding:12px 16px;border-bottom:1px solid var(--bd);align-items:baseline;flex-wrap:wrap}
+.kpi small{display:block;color:var(--mu);font-size:11px;text-transform:uppercase;letter-spacing:.06em}.kpi span{font-size:21px;font-weight:600}
+.kpi.d span.p{color:var(--bad)}.kpi.d span.n{color:var(--ok)}
+#lbl{color:var(--mu);margin-left:auto;align-self:center}
+main{display:grid;grid-template-columns:minmax(330px,420px) 1fr;gap:12px;padding:12px 16px}
+.card{background:var(--pan);border:1px solid var(--bd);border-radius:10px;overflow:hidden}
+.card h3{margin:0;padding:9px 12px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mu);border-bottom:1px solid var(--bd);display:flex;justify-content:space-between}
+#map{width:100%;height:340px;display:block}
+.grad{height:6px;margin:0 12px 10px;border-radius:3px;background:linear-gradient(90deg,#ff5d6c,#9b5769 47%,#4a5266 50%,#489269 53%,#46e08a)}
+.gl{display:flex;justify-content:space-between;color:var(--mu);font-size:11px;margin:0 12px 4px}
+#chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px}
+.chip{padding:4px 7px;border-radius:6px;border:1px solid var(--bd);background:var(--pan2);cursor:pointer;font-size:12px}
+.chip.sel{outline:2px solid var(--you)}.chip b{margin-right:5px}.chip.l{border-color:#6b2a33}.chip.g{border-color:#235f3d}
+#det{padding:4px 12px 12px}
+.row{display:grid;grid-template-columns:78px 1fr 84px;gap:8px;align-items:center;margin:7px 0}
+.row .nm{color:var(--mu)}.bar{position:relative;height:10px;background:var(--pan2);border-radius:5px}
+.bar:before{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:#3a4559}
+.bar i{position:absolute;top:1px;bottom:1px;border-radius:4px}
+.row .v{text-align:right;font-weight:600;white-space:nowrap}.sub{color:var(--mu);font-size:11px;grid-column:2/4;margin-top:-4px}
+.pb.sm{cursor:default;margin:3px 0;grid-template-columns:1fr auto 62px}.pb.sm:hover{background:none}.pt{grid-column:2/4;font-size:11px;margin:-3px 0 2px;color:var(--mu)}.pt.bad{color:#ff9aa3}.pt.low,.pt.unk{color:var(--warn)}.pb .b i.low,.pb .b i.unk{background:var(--warn)}.pb .b i.noise{background:#4a5266}.pb{display:grid;grid-template-columns:34px 1fr 62px;gap:8px;align-items:center;margin:5px 0;cursor:pointer}.pb .b{height:9px;background:var(--pan2);border-radius:5px;overflow:hidden}.pb .b i{display:block;height:100%;background:var(--bad);border-radius:5px}.pb:hover{background:#171d29}
+.tip{margin:5px 0;color:#cfd6e4}.bd{display:inline-block;padding:1px 7px;border-radius:9px;font-size:11px;margin-left:6px;border:1px solid var(--bd)}.bd.alta{color:var(--ok);border-color:var(--ok)}.bd.media{color:var(--warn);border-color:var(--warn)}.bd.baja{color:var(--mu)}.why{color:var(--mu);font-size:12px;margin:2px 0 6px 12px}.fa{color:var(--mu);font-size:12px;margin-top:6px}.hint{color:var(--mu);padding:12px}
+#charts{display:flex;flex-direction:column}
+.ch{position:relative;border-bottom:1px solid var(--bd)}.ch:last-child{border-bottom:0}
+.ch canvas{width:100%;display:block}
+.ch .t{position:absolute;left:8px;top:5px;font-size:11px;color:var(--mu);text-transform:uppercase;letter-spacing:.06em;pointer-events:none}
+.ch .r{position:absolute;right:8px;top:3px;font-size:12px;pointer-events:none;background:rgba(16,20,28,.88);padding:1px 6px;border-radius:4px}
+.help{color:var(--mu);font-size:11px;padding:6px 12px}
+.bad{color:var(--bad)}.ok{color:var(--ok)}.mid{color:var(--warn)}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+</style>
+<header>
+ <div class="logo">LAP<b>COACH</b></div>
+ <label>Circuito <select id="circ"></select></label>
+ <label>Sesion <select id="ses"></select></label>
+ <label>Vuelta <select id="lap"></select></label>
+ <label>Referencia <select id="ref">
+  <option value="ideal">Vuelta teorica (mejores tramos)</option>
+  <option value="best">Mi mejor vuelta</option>
+  <option value="imported">Importada</option></select></label>
+ <label class="chk"><input type="checkbox" id="rel" checked> Solo avisos fiables</label>
+ <label class="chk" title="Marcado: un aviso de frenada solo sale si la entrada pierde tiempo. Desmarcado: criterio anterior"><input type="checkbox" id="bk" checked> Frenada estricta</label>
+ <label class="chk"><input type="checkbox" id="follow"> Seguir ultima vuelta</label>
+ <span class="sp"></span>
+ <span class="lg"><span><i style="background:var(--you)"></i>Tu vuelta</span><span id="reflegend"><i style="background:var(--ref)"></i>Referencia</span></span>
+</header>
+<div id="sum"></div>
+<main>
+ <section>
+  <div class="card"><h3><span>Trazada registrada</span><span id="mapdesc">vista superior</span></h3>
+   <canvas id="map"></canvas><div class="help"><button id="maprotate" type="button" aria-pressed="false">Girar mapa 180°</button></div><div class="help" id="mapnote"></div>
+   <div class="gl" id="maplabels"><span>pierdes tiempo</span><span>igual</span><span>ganas tiempo</span></div><div class="grad" id="mapgradient"></div></div>
+  <div class="card" style="margin-top:12px"><h3><span>Donde esta el tiempo</span><span id="potl"></span></h3><div id="pot" style="padding:8px 12px 10px"></div></div>
+  <div class="card" style="margin-top:12px"><h3><span>Zonas detectadas</span><span id="cl"></span></h3>
+   <div id="chips"></div><div id="det"><div class="hint">Pulsa una curva (aqui, en el mapa o en las graficas) para ver tus distancias a las zonas optimas.</div></div></div>
+ </section>
+ <section class="card">
+  <h3><span>Telemetria por distancia</span><span>rueda: zoom &middot; arrastrar: mover &middot; doble clic: todo</span></h3>
+  <div id="charts"></div>
+  <div class="help" id="markhelp">Marcas: <span style="color:#ff8a94">&#9660; frenada</span> &nbsp; <span style="color:#f5d84a">&#9660; giro</span> &nbsp; <span style="color:#fff">&#9660; vertice</span> &nbsp; <span style="color:#46e08a">&#9660; gas a fondo</span> &nbsp; (relleno = tu vuelta, hueco = referencia)</div>
+ </section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+async function api(u){if(window.__EMBED__){const q=new URL(u,'http://x'),E=window.__EMBED__;
+  if(q.pathname==='/api/laps')return E.laps;const k=q.searchParams.get('id')+'|'+q.searchParams.get('ref');return E.lap[k]||{error:'sin datos'}}
+ return (await fetch(u)).json()}
+let P=null,view=null,cur=null,sel=null,N=800,L=1;
+const COL={you:'#5aa9ff',ref:'#46e08a',bad:'#ff5d6c',ok:'#46e08a',mid:'#f5b84a'};
+const CH=[
+ {id:'delta',t:'Delta de tiempo (s)',h:120},
+ {id:'speed',t:'Velocidad (km/h)',h:190,key:'speed',mk:'apex'},
+ {id:'thr',t:'Acelerador (%)',h:100,key:'throttle',lo:0,hi:1,mk:'throttle',pct:1},
+ {id:'brk',t:'Freno (%)',h:100,key:'brake',lo:0,hi:1,mk:'brake',pct:1,fill:1},
+ {id:'str',t:'Volante',h:100,key:'steer',lo:-1,hi:1,mk:'turn'},
+ {id:'gear',t:'Marcha',h:70,key:'gear'}];
+const MK={brake:['#ff6b7a','Frenada'],turn:['#f5d84a','Giro'],apex:['#ffffff','Vertice'],throttle:['#46e08a','Gas a fondo']};
+const ML=48,MR=10;
+const T={you:true,ideal:true,bs:false};
+
+function val(a,x){const f=Math.max(0,Math.min(N-1,x/L*(N-1))),i=Math.floor(f),j=Math.min(N-1,i+1);return a[i]+(a[j]-a[i])*(f-i)}
+function arr(c,who){if(c.id==='delta')return who==='you'?P.delta_ms.map(v=>v/1000):who==='bs'&&P.bs?P.bs.delta_ms.map(v=>v/1000):null;if(who==='bs')return P.bs?P.bs[c.key]:null;return P[who]?P[who][c.key]:null}
+function nice(span,n){const r=span/n,m=Math.pow(10,Math.floor(Math.log10(r))),f=r/m;return (f<1.5?1:f<3.5?2:f<7.5?5:10)*m}
+function fmt(v){return Math.abs(v)>=100?v.toFixed(0):Math.abs(v)>=10?v.toFixed(1):v.toFixed(2)}
+
+function setup(){const box=$('charts');box.innerHTML='';
+ CH.forEach((c,k)=>{const d=document.createElement('div');d.className='ch';d.innerHTML='<canvas id="c_'+c.id+'"></canvas><span class="t">'+c.t+'</span><span class="r" id="r_'+c.id+'"></span>';box.appendChild(d);
+  const cv=d.querySelector('canvas');cv.style.height=(c.h+(k==CH.length-1?16:0))+'px';c.cv=cv;c.last=k==CH.length-1;bind(cv)})}
+function bind(cv){let drag=null,moved=false;
+ const xAt=e=>{const r=cv.getBoundingClientRect();return view[0]+(e.clientX-r.left-ML)/(r.width-ML-MR)*(view[1]-view[0])};
+ cv.addEventListener('mousemove',e=>{const x=xAt(e);
+  if(drag){const dx=(e.clientX-drag.px)/(cv.clientWidth-ML-MR)*(drag.v1-drag.v0);if(Math.abs(e.clientX-drag.px)>3)moved=true;
+   let a=drag.v0-dx,b=drag.v1-dx;if(a<0){b-=a;a=0}if(b>L){a-=b-L;b=L}view=[Math.max(0,a),Math.min(L,b)]}
+  cur=Math.max(0,Math.min(L,x));redraw()});
+ cv.addEventListener('mouseleave',()=>{cur=null;drag=null;redraw()});
+ cv.addEventListener('mousedown',e=>{drag={px:e.clientX,v0:view[0],v1:view[1]};moved=false});
+ window.addEventListener('mouseup',()=>{drag=null});
+ cv.addEventListener('click',e=>{if(moved)return;const x=xAt(e);const z=P.zones.find(z=>x>=z.start_m&&x<=z.end_m);select(z?z.corner:null,false)});
+ cv.addEventListener('dblclick',()=>{view=[0,L];redraw()});
+ cv.addEventListener('wheel',e=>{e.preventDefault();const x=xAt(e),k=e.deltaY<0?0.8:1.25;let a=x-(x-view[0])*k,b=x+(view[1]-x)*k;
+  if(b-a<80){const m=(a+b)/2;a=m-40;b=m+40}if(a<0){b-=a;a=0}if(b>L){a-=b-L;b=L}view=[Math.max(0,a),Math.min(L,b)];redraw()},{passive:false})}
+
+function curve(g,pts){if(pts.length<2)return;g.beginPath();g.moveTo(pts[0][0],pts[0][1]);
+ for(let i=1;i<pts.length-1;i++){const mx=(pts[i][0]+pts[i+1][0])/2,my=(pts[i][1]+pts[i+1][1])/2;g.quadraticCurveTo(pts[i][0],pts[i][1],mx,my)}
+ g.lineTo(pts[pts.length-1][0],pts[pts.length-1][1])}
+
+const unpaired=z=>z.status==='trazada_no_comparable';
+const unmatched=x=>(P.suspect||[]).some(z=>x>=z.start_m&&x<=z.end_m)||P.zones.some(z=>unpaired(z)&&x>=z.start_m&&x<=z.end_m);
+function drawChart(c){const cv=c.cv,d=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
+ if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
+ const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);
+ const top=18,bot=c.last?18:4,pw=W-ML-MR,ph=H-top-bot;
+ const X=x=>ML+(x-view[0])/(view[1]-view[0])*pw;
+ if(c.id==='delta'&&!P.delta_ms){g.fillStyle='#9ca9bf';g.font='12px system-ui';g.textAlign='center';g.fillText('Sin comparación de tiempo',W/2,H/2);$('r_'+c.id).textContent='';return}
+ const you=arr(c,'you'),ref=c.id==='delta'?null:arr(c,'ideal'),bsa=T.bs?arr(c,'bs'):null;
+ let lo=c.lo,hi=c.hi;
+ if(c.id==='delta'){let a=1e9,b=-1e9;const i0=Math.max(0,Math.floor(view[0]/L*(N-1))),i1=Math.min(N-1,Math.ceil(view[1]/L*(N-1)));
+   for(let i=i0;i<=i1;i++){if(T.you){a=Math.min(a,you[i]);b=Math.max(b,you[i])}if(bsa){a=Math.min(a,bsa[i]);b=Math.max(b,bsa[i])}}if(a>b){a=-0.05;b=0.05}
+   if(view[0]<=0&&view[1]>=L){a=Math.min(a,0);b=Math.max(b,0)}
+   let sp=Math.max(b-a,0.06),pd=sp*0.18;lo=a-pd;hi=b+pd}
+ else if(c.id==='gear'){lo=0;hi=Math.max(...you,...(ref||[0]),...(bsa||[0]))+1;hi=Math.max(hi,3)}
+ else if(lo===undefined){lo=0;hi=Math.max(...you,...(ref||[0]),...(bsa||[0]));hi=Math.ceil(hi/50)*50+10}
+ const Y=v=>top+ph*(1-(v-lo)/(hi-lo));
+ // zonas de curva
+ P.zones.forEach(z=>{const a=X(z.start_m),b=X(z.end_m);if(b<ML||a>W-MR)return;g.fillStyle=z.corner===sel?'rgba(90,169,255,.16)':'rgba(140,160,200,.045)';g.fillRect(Math.max(a,ML),top,Math.min(b,W-MR)-Math.max(a,ML),ph);
+  if(c.id==='delta'){g.fillStyle=z.corner===sel?'#9cc8ff':'#76839a';g.font='10px system-ui';g.textAlign='center';g.fillText('T'+z.corner,(Math.max(a,ML)+Math.min(b,W-MR))/2,top+ph-4)}});
+ (P.suspect||[]).forEach(z=>{const a=Math.max(ML,X(z.start_m)),b=Math.min(W-MR,X(z.end_m));if(b<=a)return;g.fillStyle='rgba(245,184,74,.16)';g.fillRect(a,top,b-a,ph)});
+ // rejilla
+ g.lineWidth=1;g.font='10px system-ui';g.fillStyle='#6b778c';g.textAlign='right';
+ const gh=c.id==='delta'?[lo+(hi-lo)*.2,lo+(hi-lo)*.5,lo+(hi-lo)*.8]:[lo,(lo+hi)/2,hi];
+ gh.forEach((v,i)=>{const y=Math.round(Y(v))+.5;g.strokeStyle='#1a2130';g.beginPath();g.moveTo(ML,y);g.lineTo(W-MR,y);g.stroke();
+  g.fillText(c.pct?Math.round(v*100):(c.id==='delta'?(v>0?'+':'')+v.toFixed(2):fmt(v)),ML-6,y+3)});
+ const step=nice(view[1]-view[0],8);g.textAlign='center';
+ for(let x=Math.ceil(view[0]/step)*step;x<=view[1];x+=step){const px=Math.round(X(x))+.5;g.strokeStyle='#161c28';g.beginPath();g.moveTo(px,top);g.lineTo(px,top+ph);g.stroke();if(c.last){g.fillStyle='#6b778c';g.fillText(Math.round(x)+' m',px,H-4)}}
+ g.save();g.beginPath();g.rect(ML,top-2,pw,ph+4);g.clip();
+ const n=Math.max(2,Math.floor(pw/2));
+ const pts=a=>{const o=[];for(let i=0;i<=n;i++){const x=view[0]+(view[1]-view[0])*i/n;o.push([X(x),Y(val(a,x))])}return o};
+ if(c.id==='delta'){
+  if(lo<0&&hi>0){g.strokeStyle='#4b566b';g.lineWidth=1;g.beginPath();g.moveTo(ML,Math.round(Y(0))+.5);g.lineTo(W-MR,Math.round(Y(0))+.5);g.stroke()}
+  const p=pts(you);if(T.you&&lo<0&&hi>0)[['rgba(255,93,108,.28)',v=>v>0],['rgba(70,224,138,.28)',v=>v<0]].forEach(([col,f])=>{g.fillStyle=col;g.beginPath();g.moveTo(p[0][0],Y(0));
+   p.forEach(q=>{const v=(1-(q[1]-top)/ph)*(hi-lo)+lo;g.lineTo(q[0],Y(f(v)?v:0))});g.lineTo(p[p.length-1][0],Y(0));g.closePath();g.fill()});
+  if(T.you){g.strokeStyle=COL.you;g.lineWidth=2;curve(g,p);g.stroke()}
+  if(bsa){g.strokeStyle=COL.mid;g.lineWidth=1.8;g.setLineDash([6,4]);curve(g,pts(bsa));g.stroke();g.setLineDash([])}
+ }else{
+  const py=pts(you),pr=ref?pts(ref):null;
+  if(c.fill&&T.you){g.fillStyle='rgba(90,169,255,.16)';curve(g,py);g.lineTo(py[py.length-1][0],Y(0));g.lineTo(py[0][0],Y(0));g.closePath();g.fill()}
+  if(T.ideal&&pr){g.strokeStyle=COL.ref;g.lineWidth=1.6;curve(g,pr);g.stroke()}
+  if(bsa){g.strokeStyle=COL.mid;g.lineWidth=1.8;g.setLineDash([6,4]);curve(g,pts(bsa));g.stroke();g.setLineDash([])}
+  if(T.you){g.strokeStyle=COL.you;g.lineWidth=2;curve(g,py);g.stroke()}}
+ g.restore();
+ // marcas de zona optima
+ if(c.mk){const [col]=MK[c.mk];P.zones.forEach(z=>{if(unpaired(z))return;[['ideal',1],['you',0]].forEach(([who,own])=>{if((who==='you'&&!T.you)||(who==='ideal'&&!T.ideal))return;const i=z.idx[who][c.mk],x=i/(N-1)*L;if(x<view[0]||x>view[1])return;
+   const px=X(x),py=c.id==='speed'?Y(P[who==='you'?'you':'ideal'].speed[i]):top+ph-1;
+   if(z.corner===sel){g.strokeStyle=col;g.globalAlpha=.45;g.setLineDash([3,3]);g.beginPath();g.moveTo(px,top);g.lineTo(px,top+ph);g.stroke();g.setLineDash([]);g.globalAlpha=1}
+   const yy=c.id==='speed'?py:top+ph-1,sz=5;g.beginPath();g.moveTo(px-sz,yy-sz*1.5);g.lineTo(px+sz,yy-sz*1.5);g.lineTo(px,yy);g.closePath();
+   if(who==='you'){g.fillStyle=col;g.fill()}else{g.strokeStyle=col;g.lineWidth=1.4;g.stroke()}})})}
+ // cursor
+ if(cur!==null&&cur>=view[0]&&cur<=view[1]){const px=Math.round(X(cur))+.5;g.strokeStyle='rgba(230,235,245,.55)';g.lineWidth=1;g.beginPath();g.moveTo(px,top);g.lineTo(px,top+ph);g.stroke();
+  const yv=val(you,cur);if(T.you){g.fillStyle=COL.you;g.beginPath();g.arc(px,Y(yv),3.5,0,7);g.fill()}
+  let t;if(c.id==='delta')t=(T.you?'<span class="'+(yv>0?'bad':'ok')+'">'+(yv>0?'+':'')+yv.toFixed(3)+' s</span>':'')+(bsa?' <span style="color:'+COL.mid+'">'+(val(bsa,cur)>0?'+':'')+val(bsa,cur).toFixed(3)+' s</span>':'');
+  else{const rv=ref?val(ref,cur):null,u=c.pct?'%':'',m=c.pct?100:1;if(T.ideal&&ref){g.fillStyle=COL.ref;g.beginPath();g.arc(px,Y(rv),3.5,0,7);g.fill()}const bv=bsa?val(bsa,cur):null,dg=c.pct?0:(c.id==='str'?2:0);
+   t=[T.you?'<span style="color:'+COL.you+'">'+(yv*m).toFixed(dg)+u+'</span>':'',T.ideal&&ref?'<span style="color:'+COL.ref+'">'+(rv*m).toFixed(dg)+u+'</span>':'',bsa?'<span style="color:'+COL.mid+'">'+(bv*m).toFixed(dg)+u+'</span>':''].filter(Boolean).join(' / ')}
+  $('r_'+c.id).innerHTML=t+' <span style="color:#6b778c">@ '+Math.round(cur)+' m</span>'}else $('r_'+c.id).innerHTML=''}
+
+// Cambio local del delta, expresado en ms por cada 50 m. La escala no depende del peor tramo.
+function localDelta(dl,len,i){
+ if(!dl||dl.length<2||!(len>0))return null;
+ const last=dl.length-1,w=Math.max(1,Math.round(25/len*last));
+ const a=Math.max(0,i-w),b=Math.min(last,i+1+w);
+ return (dl[b]-dl[a])*50/(len*(b-a)/last);
+}
+function mapColor(ms){
+ const mid=[74,82,102];
+ if(!Number.isFinite(ms)||ms===0)return 'rgb('+mid.join(',')+')';
+ const target=ms>0?[255,93,108]:[70,224,138];
+ const t=0.45+0.55*Math.abs(ms)/(Math.abs(ms)+35);
+ return 'rgb('+mid.map((v,j)=>Math.round(v+(target[j]-v)*t)).join(',')+')';
+}
+
+// Solo cambia la vista. Los indices conservan el sentido de la vuelta.
+function projectMap(map,game,W,H,rotated=false){
+ const turn=rotated?-1:1, sx=turn, sy=turn*(game==='AssettoCorsa'?1:-1);
+ const mx=map.x.map(x=>sx*x),my=map.y.map(z=>sy*z);
+ const x0=Math.min(...mx),x1=Math.max(...mx),y0=Math.min(...my),y1=Math.max(...my);
+ const pad=26,sc=Math.min((W-2*pad)/(x1-x0||1),(H-2*pad)/(y1-y0||1));
+ const ox=(W-(x1-x0)*sc)/2,oy=(H-(y1-y0)*sc)/2;
+ return {PX:i=>ox+(mx[i]-x0)*sc,PY:i=>oy+(my[i]-y0)*sc};
+}
+
+let mapRotated=false;
+function drawMap(){const cv=$('map'),d=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
+ if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
+ const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);
+ if(!P.map){cv._h=null;g.fillStyle='#6b778c';g.font='12px system-ui';g.textAlign='center';g.fillText('Sin un trazado utilizable en esta vuelta',W/2,H/2);return}
+ const {PX,PY}=projectMap(P.map,P.game,W,H,mapRotated);
+ const col=i=>unmatched((i+.5)/(N-1)*L)?'#a99163':mapColor(localDelta(P.delta_ms,L,i));
+ g.lineCap='round';g.lineJoin='round';g.strokeStyle='#05070b';g.lineWidth=13;g.beginPath();for(let i=0;i<N;i++)i?g.lineTo(PX(i),PY(i)):g.moveTo(PX(i),PY(i));g.stroke();
+ g.lineWidth=7;for(let i=0;i<N-1;i++){const j=i+1;g.strokeStyle=col(i);g.beginPath();g.moveTo(PX(i),PY(i));g.lineTo(PX(j),PY(j));g.stroke()}
+ // meta
+ g.strokeStyle='#fff';g.lineWidth=2;const dx=PX(2)-PX(0),dy=PY(2)-PY(0),nl=Math.hypot(dx,dy)||1;g.beginPath();g.moveTo(PX(0)-dy/nl*9,PY(0)+dx/nl*9);g.lineTo(PX(0)+dy/nl*9,PY(0)-dx/nl*9);g.stroke();
+ // curvas
+ g.font='bold 10px system-ui';g.textAlign='center';g.textBaseline='middle';
+ P.zones.forEach(z=>{const i=z.idx.ideal.apex;let nx=0,ny=0;const a=Math.max(0,i-6),b=Math.min(N-1,i+6);nx=-(PY(b)-PY(a));ny=PX(b)-PX(a);const nn=Math.hypot(nx,ny)||1;
+  const cx=PX(i)+nx/nn*(-17)*Math.sign(1),cy=PY(i)+ny/nn*(-17);const on=z.corner===sel;
+  g.fillStyle=on?'#5aa9ff':'rgba(10,13,19,.85)';g.beginPath();g.arc(cx,cy,10,0,7);g.fill();g.strokeStyle=on?'#fff':'#3a4559';g.lineWidth=1;g.stroke();g.fillStyle='#fff';g.fillText('T'+z.corner,cx,cy+.5);z._p=[cx,cy]});
+ // marcas de la curva elegida
+ const z=P.zones.find(z=>z.corner===sel);
+ if(z&&!unpaired(z))['brake','turn','apex','throttle'].forEach(k=>{[['ideal',1],['you',0]].forEach(([who,h])=>{const i=z.idx[who][k];g.beginPath();g.arc(PX(i),PY(i),h?5:4,0,7);
+  if(who==='you'){g.fillStyle=MK[k][0];g.fill();g.strokeStyle='#05070b';g.lineWidth=1.5;g.stroke()}else{g.strokeStyle=MK[k][0];g.lineWidth=2;g.stroke()}})});
+ if(cur!==null){const i=Math.round(cur/L*(N-1));g.fillStyle='#fff';g.beginPath();g.arc(PX(i),PY(i),5,0,7);g.fill();g.strokeStyle='#5aa9ff';g.lineWidth=2;g.stroke()}
+ cv._h={PX,PY}}
+
+function redraw(){if(!P)return;CH.forEach(drawChart);drawMap()}
+
+function dm(m){const a=Math.abs(m);return a<5?'ok':a<15?'mid':'bad'}
+function say(k,m){const a=Math.abs(m).toFixed(0);if(Math.abs(m)<2)return 'en el punto';
+ const w={brake:['antes','mas tarde'],turn:['antes','mas tarde'],apex:['antes','mas tarde'],throttle:['antes','mas tarde']}[k];return a+' m '+(m<0?w[0]:w[1])}
+const REL=()=>$('rel').checked;
+function lv(a){return $('bk').checked?a.level:a.classic_level}
+function vis(z){return REL()?z.alerts.filter(a=>lv(a)!=='baja'):z.alerts}
+function dgs(z){const a=[];if(z.diag)a.push(z.diag);(z.extras||[]).forEach(x=>a.push(x));return a.filter(x=>!REL()||lv(x)!=='baja')}
+function chs(z){return (P.conf.chains||[]).filter(c=>(c.from===z.corner||c.to===z.corner)&&(!REL()||lv(c)!=='baja'))}
+function noisy(z){return z.lost_ms>0&&z.lost_ms<=z.noise_ms}
+const SHORT={brk_early:'frenas antes',brk_late:'frenas tarde',vmin:'vel. minima',thr_late:'gas tarde',brk_soft:'frenada suave',trail:'arrastras freno',steer:'volante',gear_long:'marcha larga',gear_short:'marcha corta'};
+function potState(z){const v=vis(z),g=dgs(z).filter(x=>lv(x)!=='baja');if(g.length&&!v.length)return {cl:'bad',tx:g[0].title+' · '+lv(g[0])};if(g.length&&v.length)return {cl:'bad',tx:g[0].title+' · '+lv(g[0])};if(v.length){const a=v[0];return {cl:'bad',tx:SHORT[a.cause]+' · '+lv(a)}}
+ if(z.alerts.length)return {cl:'low',tx:'posible falsa alarma'};
+ if(noisy(z))return {cl:'noise',tx:'dentro del ruido'};
+ return {cl:'unk',tx:'causa no clara'}}
+function pot(){if(!P.delta_ms){$('potl').textContent='';$('pot').innerHTML='<div class="hint">Sin una comparación de tiempo disponible.</div>';return}const covered=P.zones.filter(z=>!unpaired(z)), skipped=P.zones.filter(unpaired), all=covered.slice().sort((a,b)=>b.lost_ms-a.lost_ms),loss=all.filter(z=>z.lost_ms>15),zs=loss.slice(0,8),m=zs.length?zs[0].lost_ms:1;
+ const sh=a=>(a>=0?'+':'-')+Math.abs(a/1000).toFixed(3),sum=a=>a.reduce((s,z)=>s+z.lost_ms,0);
+ const dlt=P.lap_ms-P.ref_ms,corn=sum(P.zones),rest=loss.slice(8),small=covered.filter(z=>z.lost_ms>0&&z.lost_ms<=15),gain=covered.filter(z=>z.lost_ms<=0);
+ $('potl').textContent=((P.suspect||[]).length?'total bruto ':'diferencia total ')+sh(dlt)+' s';
+ const row=(lab,val,cls,tx)=>'<div class="pb sm"><b style="font-weight:500;color:var(--mu);width:auto">'+lab+'</b><span></span><span class="'+cls+'" style="text-align:right">'+val+'</span>'+(tx?'<span class="pt">'+tx+'</span>':'')+'</div>';
+ let h=zs.map(z=>{const s=potState(z),pc=dlt>0?Math.round(z.lost_ms/dlt*100):0;return '<div class="pb" data-c="'+z.corner+'"><b>T'+z.corner+'</b><div class="b"><i class="'+s.cl+'" style="width:'+(z.lost_ms/m*100)+'%"></i></div><span class="'+(s.cl==='noise'?'':'bad')+'" style="text-align:right">+'+(z.lost_ms/1000).toFixed(3)+'</span><span class="pt '+s.cl+'">'+pc+'% de la diferencia · '+s.tx+'</span></div>'}).join('');
+ if(rest.length)h+=row('Otras '+rest.length+' curvas',sh(sum(rest)),'bad','');
+ if(small.length)h+=row(small.length+' curvas por debajo de 15 ms',sh(sum(small)),'','');
+ if(gain.length)h+=row('Curvas donde ganas ('+gain.length+')',sh(sum(gain)),'ok','');
+ skipped.forEach(z=>{h+='<div class="pb sm" data-c="'+z.corner+'"><b style="width:auto">T'+z.corner+' · No comparable</b><span></span><span style="text-align:right;color:var(--warn)">'+sh(z.lost_ms)+'</span><span class="pt">Tiempo bruto. Posible recorte; sin consejo.</span></div>'});
+ h+=row('Rectas y resto',sh(dlt-corn),dlt-corn>0?'bad':'ok','tiempo que no cae dentro de las curvas detectadas');
+ h+='<div class="pb sm" style="border-top:1px solid var(--bd);padding-top:6px"><b style="width:auto">Total</b><span></span><span class="'+(dlt>0?'bad':'ok')+'" style="text-align:right"><b>'+sh(dlt)+'</b></span></div>';
+ h+='<div class="fa">Rojo: causa con confianza. Ambar: causa no clara o posible falsa alarma. Gris: dentro del ruido de la curva. El tiempo esta repartido: las curvas suman, mas el resto, el total de la diferencia. Este panel no depende de "Solo avisos fiables".</div>';
+ $('pot').innerHTML=zs.length||skipped.length||(P.suspect||[]).length?h:'<div class="hint" style="padding:4px 0">No pierdes tiempo apreciable frente a la referencia.</div>';
+ document.querySelectorAll('.pb[data-c]').forEach(e=>e.onclick=()=>select(+e.dataset.c,true))}
+function panel(){pot();
+ $('cl').textContent=P.delta_ms?P.zones.length+' · numeración propia':'sin comparación';
+ $('chips').innerHTML=P.zones.map(z=>{if(unpaired(z))return '<span class="chip '+(z.corner===sel?'sel':'')+'" data-c="'+z.corner+'"><b>T'+z.corner+'</b><span style="color:var(--warn)">No comparable</span></span>';const s=z.lost_ms/1000,c=noisy(z)?'':s>0.03?'l':s<-0.03?'g':'';return '<span class="chip '+c+(z.corner===sel?' sel':'')+'" data-c="'+z.corner+'"><b>T'+z.corner+'</b><span class="'+(s>0.03?'bad':s<-0.03?'ok':'')+'">'+(s>0?'+':'')+s.toFixed(3)+'</span></span>'}).join('');
+ document.querySelectorAll('.chip').forEach(e=>e.onclick=()=>select(+e.dataset.c,true));
+ const z=P.zones.find(z=>z.corner===sel);
+ if(!z){if(!P.delta_ms){$('det').textContent='';return}$('det').innerHTML='<div class="hint">Pulsa una curva (aqui, en el mapa o en las graficas) para ver tus distancias a las zonas optimas.</div>';return}
+ if(unpaired(z)){$('det').innerHTML='<div class="tip"><b>Curva '+z.corner+' · Trazada no comparable</b><br>La trazada de una de las vueltas acorta el recorrido en esta zona respecto a otras vueltas. Se conserva el tiempo bruto, pero no se usa para valorar la técnica de conducción.</div>';return}
+ const R=[['brake' ,'Frenada'],['turn','Giro'],['apex','Vertice'],['throttle','Gas a fondo']];
+ $('det').innerHTML='<div style="margin:6px 0 8px;font-weight:600">Curva '+z.corner+' <span style="color:var(--mu);font-weight:400">· vertice a '+Math.round(z.ideal.apex)+' m</span> · <span class="'+(z.lost_ms>0?'bad':'ok')+'">'+(z.lost_ms>0?'pierdes ':'ganas ')+Math.abs(z.lost_ms/1000).toFixed(3)+' s</span></div>'+
+ R.map(([k,nm])=>{const m=z.delta_m[k],w=Math.min(50,Math.abs(m))/50*50,cl=dm(m);
+  return '<div class="row"><span class="nm">'+nm+'</span><div class="bar"><i style="'+(m<0?'right:50%':'left:50%')+';width:'+w+'%;background:var(--'+(cl==='ok'?'ok':cl==='mid'?'warn':'bad')+')"></i></div><span class="v '+cl+'">'+(m>0?'+':'')+m.toFixed(0)+' m</span><span class="sub">'+say(k,m)+' que la referencia</span></div>'}).join('')+
+ '<div class="row"><span class="nm">Vel. minima</span><span></span><span class="v">'+z.min_speed[0]+' / '+z.min_speed[1]+'</span><span class="sub">tu vuelta / referencia (km/h)</span></div>'+
+ (z.gear?'<div class="row"><span class="nm">Marcha en el vertice</span><span></span><span class="v">'+z.gear[0]+'&ordf; / '+z.gear[1]+'&ordf;</span><span class="sub">tu vuelta / referencia</span></div>':'')+
+
+ (()=>{const g=dgs(z),c=chs(z);if(!g.length&&!c.length)return '';
+  return '<div style="margin-top:10px"><b style="font-size:12px;color:var(--mu)">DIAGNOSTICO (basado en medidas)</b>'+g.map(x=>'<div class="tip"><b>'+x.title+'</b> <span class="bd '+lv(x)+'">confianza '+lv(x)+'</span><br>'+x.text+'</div><div class="why">'+(x.evidence||[]).join(' &middot; ')+(x.why_extra?' &middot; '+x.why_extra:'')+(x.verdict?' &middot; '+x.verdict:'')+'</div>').join('')+
+  c.map(x=>'<div class="tip"><b>'+({arrastre:'Dependencia entre curvas',sacrificio_compensa:'Sacrificio que compensa',sacrificio_no_compensa:'Sacrificio que no compensa',recta_compensa:'Entrada lenta antes de recta larga: compensa',recta_no_compensa:'Entrada lenta antes de recta larga: no compensa'}[x.kind]||x.kind)+' (T'+x.from+' → T'+x.to+')</b> <span class="bd '+lv(x)+'">confianza '+lv(x)+'</span><br>'+x.text+'</div><div class="why">'+x.why.join(' &middot; ')+'</div>').join('')+'</div>'})()+
+ (()=>{const v=vis(z),hid=z.alerts.length-v.length;
+  let h=v.length?'<div style="margin-top:8px">'+v.map(a=>'<div class="tip">&bull; '+a.text[0].toUpperCase()+a.text.slice(1)+(a.root?'':' <span style="color:var(--mu)">(efecto)</span>')+'<span class="bd '+lv(a)+'">confianza '+lv(a)+'</span></div><div class="why">'+a.why.join(' &middot; ')+'</div>').join('')+'</div>':'<div class="tip" style="color:var(--mu)">'+(noisy(z)?'Diferencia dentro del ruido de esta curva ('+Math.round(z.noise_ms)+' ms): no es un fallo.':(z.status==='sin_causa'?'Pierdes tiempo de verdad ('+Math.round(z.lost_ms)+' ms, por encima del ruido de '+Math.round(z.noise_ms)+' ms), pero ninguna metrica lo explica con seguridad: mira la trazada. No se inventa una causa.':'Sin diferencias claras en esta curva.'))+'</div>';
+  if(hid>0)h+='<div class="fa">'+hid+' aviso(s) de confianza menor ocultos: pueden ser falsa alarma. Desmarca "Solo avisos fiables" para verlos.</div>';
+  return h})()}
+function select(c,zoom){sel=(c===sel&&!zoom)?null:c;const z=P.zones.find(z=>z.corner===sel);
+ if(z&&zoom){const pad=Math.max(120,(z.end_m-z.start_m)*0.6);view=[Math.max(0,z.start_m-pad),Math.min(L,z.end_m+pad)]}
+ panel();redraw()}
+
+async function load(){const id=$('lap').value;if(!id)return;
+ P=await api('/api/lap?id='+encodeURIComponent(id)+'&ref='+$('ref').value);
+ if(P.error){$('sum').textContent=P.error;return}
+ L=P.track_len_m;N=P.you.speed.length;if(!view||view[1]>L||view[1]<=view[0])view=[0,L];
+ const comparing=P.ref_ms!==null,dd=comparing?(P.lap_ms-P.ref_ms)/1000:null;
+ const f=ms=>{if(!(ms>0))return 'No disponible';const m=Math.floor(ms/60000);return m+':'+((ms-m*60000)/1000).toFixed(3).padStart(6,'0')};
+ $('reflegend').style.display=$('markhelp').style.display=comparing?'':'none';
+ $('maplabels').style.display=$('mapgradient').style.display=comparing&&P.map?'':'none';
+ $('maprotate').parentElement.hidden=!P.map;
+ $('mapdesc').textContent=comparing&&P.map?'color = tiempo ganado / perdido':'vista superior';
+ $('mapnote').textContent=(P.map?'Posiciones del coche. '+(comparing?'El color mide el cambio de tiempo en cada tramo. ':'')+'T1, T2… son zonas de Lapcoach, no curvas oficiales.':'No se dibuja un mapa de otra vuelta.')+(P.map_note?' '+P.map_note+'.':'')+((P.suspect||[]).length?' Ocre: trazada no comparable.':'');
+ const kpi=(label,value,cls='')=>'<div class="kpi"><small>'+label+'</small><span class="'+cls+'">'+value+'</span></div>';
+ $('sum').innerHTML=kpi('Tu vuelta',f(P.lap_ms))+kpi('Referencia',f(P.ref_ms))+kpi((P.suspect||[]).length?'Diferencia bruta':'Diferencia',dd===null?'No disponible':(dd>0?'+':'')+dd.toFixed(3)+' s',dd===null?'':dd>0?'p':'n')+kpi('Vuelta teórica',f(P.ideal_ms))+kpi('Sectores oficiales','No registrados')+kpi('Circuito',esc(P.track)+(P.layout?' / '+esc(P.layout):'')+' · '+Math.round(L)+' m')+'<div id="lbl"></div>';
+ $('lbl').textContent=P.label+' · '+P.conf.n_clean+' vueltas limpias de comparación'+(comparing?' (confianza '+P.conf.level+')':'')+(P.geo_note?' · '+P.geo_note+'.':'');
+ panel();redraw()}
+let ROWS=[],PN=0;
+const esc=s=>String(s).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+const cname=l=>l.game+' · '+l.track+(l.layout?' / '+l.layout:l.game==='AssettoCorsa'?' / variante sin registrar':'')+' · '+l.car,ckey=l=>[l.game,l.track,l.layout||'',l.car].join('|');
+function fillCirc(){const ks=[...new Set(ROWS.map(ckey))],sel0=$('circ').value;
+ $('circ').innerHTML=ks.map(k=>{const rs=ROWS.filter(l=>ckey(l)===k);return '<option value="'+esc(k)+'">'+esc(cname(rs[0]))+' ('+rs.length+' vueltas)</option>'}).join('');
+ if(ks.includes(sel0))$('circ').value=sel0;fillSes()}
+function fillSes(keepSes){const rs=ROWS.filter(l=>ckey(l)===$('circ').value),ss=[];
+ rs.forEach(l=>{if(!ss.find(s=>s.id===l.session))ss.push({id:l.session,ts:l.ts,n:0});ss.find(s=>s.id===l.session).n++});
+ ss.sort((a,b)=>a.id<b.id?1:-1);const cur=$('ses').value;
+ $('ses').innerHTML=ss.map((s,i)=>'<option value="'+s.id+'">'+s.ts+' · '+s.n+' vueltas'+(i===0?' (ultima)':'')+'</option>').join('');
+ if(keepSes&&ss.find(s=>s.id===cur))$('ses').value=cur;fillLap()}
+function fillLap(){const rs=ROWS.filter(l=>ckey(l)===$('circ').value&&l.session===$('ses').value).sort((a,b)=>a.lapn-b.lapn);
+ $('lap').innerHTML=rs.map(l=>'<option value="'+l.id+'">Vuelta '+l.lapn+' · '+l.text+(l.best?' ★ mejor':'')+(l.valid?'':' · invalida')+'</option>').join('')}
+async function laps(keep){ROWS=await api('/api/laps');const cur0=$('lap').value;
+ const had=PN;PN=ROWS.length;
+ fillCirc();
+ if(cur0&&ROWS.find(l=>l.id===cur0)&&!($('follow').checked&&ROWS.length>had)){const l=ROWS.find(l=>l.id===cur0);$('circ').value=ckey(l);fillSes();$('ses').value=l.session;fillLap();$('lap').value=cur0}
+ else{const last=ROWS.slice().sort((a,b)=>a.id<b.id?1:-1)[0];if(last){$('circ').value=ckey(last);fillSes();$('ses').value=last.session;fillLap();$('lap').value=last.id}}
+ if(ROWS.length&&(!keep||$('lap').value!==cur0))load()}
+setup();
+const q=new URLSearchParams(location.search);
+$('maprotate').onclick=()=>{if(!P||!P.map)return;mapRotated=!mapRotated;$('maprotate').setAttribute('aria-pressed',String(mapRotated));drawMap()};
+$('rel').onchange=$('bk').onchange=()=>P&&(panel(),redraw());$('circ').onchange=()=>{fillSes();load()};$('ses').onchange=()=>{fillLap();load()};$('lap').onchange=load;$('ref').onchange=load;
+window.addEventListener('resize',()=>P&&redraw());
+window.addEventListener('keydown',e=>{if(!P||e.target.tagName==='SELECT')return;const n=P.zones.length;
+ if(n&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){const k=sel?sel-1:(e.key==='ArrowRight'?-1:0);select(((k+(e.key==='ArrowRight'?1:-1)+n)%n)+1,true);e.preventDefault()}
+ if(e.key==='Escape'){sel=null;view=[0,L];panel();redraw()}});
+let _mh=0;
+$('map').addEventListener('mousemove',e=>{if(!P||!P.map||_mh)return;const cx=e.clientX,cy=e.clientY;_mh=requestAnimationFrame(()=>{_mh=0;
+ const r=$('map').getBoundingClientRect(),px=cx-r.left,py=cy-r.top,h=$('map')._h;if(!h)return;let best=1e9,bi=0;
+ for(let i=0;i<N;i++){const d=Math.hypot(h.PX(i)-px,h.PY(i)-py);if(d<best){best=d;bi=i}}
+ const nc=best<26?bi/(N-1)*L:null;if(nc!==cur){cur=nc;redraw()}$('map').style.cursor=nc===null?'default':'crosshair'})});
+$('map').addEventListener('mouseleave',()=>{if(cur!==null){cur=null;redraw()}});
+$('map').addEventListener('click',e=>{if(!P||!P.map)return;const r=$('map').getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
+ const z=P.zones.find(z=>z._p&&Math.hypot(z._p[0]-px,z._p[1]-py)<12);if(z){select(z.corner,true);return}
+ const h=$('map')._h;if(!h)return;let best=1e9,bi=0;for(let i=0;i<N;i+=2){const d=Math.hypot(h.PX(i)-px,h.PY(i)-py);if(d<best){best=d;bi=i}}
+ if(best<18){cur=bi/(N-1)*L;redraw()}});
+laps(false).then(async()=>{if(q.get('circ')){$('circ').selectedIndex=+q.get('circ');fillSes();if(q.get('ses'))$('ses').selectedIndex=+q.get('ses');fillLap();await load()}if(q.get('ref'))$('ref').value=q.get('ref');if(q.get('rel')==='0')$('rel').checked=false;if(q.get('lapn')){$('lap').selectedIndex=+q.get('lapn')}if(q.get('ref')||q.get('lapn')||q.get('rel'))await load();if(q.get('sel')){view=q.get('zoom')?q.get('zoom').split(',').map(Number):view;select(+q.get('sel'),!q.get('zoom'))}
+ if(q.get('hover')&&$('map')._h){const h=$('map')._h,r=$('map').getBoundingClientRect(),i=+q.get('hover');$('map').dispatchEvent(new MouseEvent('mousemove',{clientX:r.left+h.PX(i),clientY:r.top+h.PY(i),bubbles:true}))}
+ if(q.get('cur')){cur=+q.get('cur');redraw()}});
+setInterval(()=>{if(!document.hidden)laps(true)},8000);
+</script></html>
